@@ -1,0 +1,77 @@
+/* RTL Support v1.1 — LearnHarness community plugin.
+ *
+ * LearnHarness loads a plugin's styles.css as a <link> in <head>, so these
+ * rules apply to the whole app page, not just the plugin's own view.
+ *
+ * Layer 1 (global, always on): `unicode-bidi: plaintext` makes each
+ * paragraph pick its direction from its own first strong character:
+ * Persian -> RTL, English -> LTR. This mirrors the fix suggested in
+ * upstream issue #758 (dir="auto" / unicode-bidi: plaintext).
+ *
+ * Layer 2 (scoped to the session pane only, via
+ * [data-rtl-chat="on"] set by main.js): physical left/right
+ * properties that do NOT flip automatically with dir="rtl" are corrected
+ * by hand, so the layout does not break. The sidebar, Settings dialogs,
+ * home and graph are outside that scope and stay exactly as they were.
+ */
+
+/* --- Layer 1: prose, everywhere (safe: English stays LTR) --- */
+p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Lists inside an RTL block: keep the marker on the right. */
+[dir="rtl"] ul,
+[dir="rtl"] ol {
+  padding-inline-start: 1.25rem;
+}
+
+/* Code and math must never flip. */
+pre, code, .katex, .katex-display {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  text-align: left !important;
+}
+
+/* Inline code inside a Persian sentence stays LTR and isolated. */
+p code, li code, td code, th code, blockquote code {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* Composer / thinking fields: direction follows what you type. */
+textarea, input[type="text"], input:not([type]) {
+  unicode-bidi: plaintext;
+}
+
+/* --- Layer 2: the session pane only --- */
+
+/* Session title (TopBar): the button/input use physical text-left. */
+[data-rtl-chat="on"] header [data-plugin-chrome-title] {
+  text-align: right;
+}
+
+/* User message: the rail is a physical left border + left padding.
+ * Flip it to the right edge, keep the same widths. */
+[data-rtl-chat="on"] [data-testid="user-message"] {
+  border-left-width: 0 !important;
+  border-right-width: calc(3ch - 14px) !important;
+  border-right-style: solid;
+  padding-left: 1rem !important;
+  padding-right: 14px !important;
+}
+
+/* Question / practice option rows use physical text-left; in RTL they
+ * should read from the right. Flex already puts the letter on the right. */
+[data-rtl-chat="on"] [data-testid="question-dock"] button,
+[data-rtl-chat="on"] [data-testid="practice-dock"] button {
+  text-align: start;
+}
+
+/* Composer: the form flips with dir, but keep its text field auto so an
+ * English message still starts from the left inside it. */
+[data-rtl-chat="on"] [data-testid="composer"] textarea,
+[data-rtl-chat="on"] [data-testid="composer"] [contenteditable] {
+  text-align: start;
+}

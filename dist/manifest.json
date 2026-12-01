@@ -1,0 +1,1 @@
+{"apiVersion":1,"author":"emadn87-dev","description":"v1.1: full RTL for the LearnHarness session pane (TopBar, transcript, docks, composer) for Persian, Arabic and Hebrew; sidebar untouched, code and math stay LTR. Toggleable in plugin settings.","id":"rtl-support","main":"main.js","minAppVersion":"0.6.0","name":"RTL Support","styles":"styles.css","version":"1.1.0"}
